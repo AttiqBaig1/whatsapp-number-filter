@@ -14,6 +14,8 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUTH_DIR = path.join(__dirname, 'auth_session');
+const DATA_DIR = path.join(__dirname, 'data');
+const HISTORY_FILE = path.join(DATA_DIR, 'history.json');
 const PORT = process.env.PORT || 3000;
 const BATCH_SIZE = 25;          // numbers checked per request
 const BATCH_DELAY_MS = 1500;    // pause between batches (safer for your account)
@@ -127,11 +129,21 @@ export function prepareNumbers(text, codes) {
   return { valid, invalid, otherCountry };
 }
 
+// ---------------- History ----------------
+function loadHistory() {
+  try { return JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8')); } catch { return []; }
+}
+function saveHistory(list) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(HISTORY_FILE, JSON.stringify(list));
+}
+let history = loadHistory();
+
 // ---------------- Check job ----------------
 let job = null;
 
-async function runJob(numbers) {
-  job = { running: true, total: numbers.length, done: 0, onWhatsApp: [], notOnWhatsApp: [], error: null, stop: false };
+async function runJob(numbers, codes) {
+  job = { id: Date.now().toString(36), startedAt: new Date().toISOString(), codes: codes || [], running: true, total: numbers.length, done: 0, onWhatsApp: [], notOnWhatsApp: [], error: null, stop: false };
   try {
     for (let i = 0; i < numbers.length; i += BATCH_SIZE) {
       if (job.stop) break;
@@ -147,6 +159,14 @@ async function runJob(numbers) {
     job.error = e.message;
   }
   job.running = false;
+  if (job.done > 0) {
+    history.unshift({
+      id: job.id, date: job.startedAt, codes: job.codes, total: job.done,
+      onWhatsApp: job.onWhatsApp, notOnWhatsApp: job.notOnWhatsApp,
+    });
+    history = history.slice(0, 200);
+    try { saveHistory(history); } catch (e) { console.log('History save failed:', e.message); }
+  }
 }
 
 // ---------------- Web server ----------------
@@ -181,8 +201,31 @@ app.post('/api/check', (req, res) => {
   const { text, codes } = req.body || {};
   const prep = prepareNumbers(text, codes);
   if (!prep.valid.length) return res.status(400).json({ error: 'Koi valid number nahi mila.' });
-  runJob(prep.valid);
+  runJob(prep.valid, (codes || []).map((c) => String(c).replace(/\D/g, '')).filter(Boolean));
   res.json({ ok: true, ...prep, total: prep.valid.length });
+});
+
+app.get('/api/history', (req, res) => {
+  const items = history.map(({ id, date, codes, total, onWhatsApp, notOnWhatsApp }) =>
+    ({ id, date, codes, total, found: onWhatsApp.length, notFound: notOnWhatsApp.length }));
+  const totals = items.reduce((t, h) => ({ checked: t.checked + h.total, found: t.found + h.found, notFound: t.notFound + h.notFound }), { checked: 0, found: 0, notFound: 0 });
+  res.json({ items, totals });
+});
+app.get('/api/history/:id/:type', (req, res) => {
+  const h = history.find((x) => x.id === req.params.id);
+  if (!h) return res.status(404).send('Not found');
+  const day = h.date.slice(0, 10);
+  if (req.params.type === 'csv') {
+    const rows = ['number,whatsapp', ...h.onWhatsApp.map((n) => `+${n},yes`), ...h.notOnWhatsApp.map((n) => `+${n},no`)];
+    res.attachment(`whatsapp_check_${day}_${h.id}.csv`).type('text/csv').send(rows.join('\n'));
+  } else {
+    res.attachment(`whatsapp_numbers_${day}_${h.id}.txt`).type('text/plain').send(h.onWhatsApp.map((n) => '+' + n).join('\n'));
+  }
+});
+app.delete('/api/history/:id', (req, res) => {
+  history = history.filter((x) => x.id !== req.params.id);
+  saveHistory(history);
+  res.json({ ok: true });
 });
 
 app.get('/api/job', (req, res) => res.json(job || { running: false }));
@@ -194,3 +237,4 @@ if (process.env.NO_LISTEN !== '1') {
     if (fs.existsSync(path.join(AUTH_DIR, 'creds.json'))) startWhatsApp(); // auto-reconnect saved session
   });
 }
+export const _internals = { wa, runJob, app };

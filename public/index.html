@@ -3,124 +3,174 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WhatsApp Number Filter</title>
+<title>WhatsApp Filter Dashboard</title>
 <style>
-  :root { --g:#1fa855; --gd:#168043; --bg:#f3f5f4; --card:#fff; --tx:#1c2321; --mut:#67736e; --bd:#dde3e0; --red:#d64545; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--tx); }
-  header { background:var(--gd); color:#fff; padding:16px 24px; font-size:20px; font-weight:600; }
-  main { max-width:1100px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns: 320px 1fr; gap:18px; }
-  @media (max-width:820px){ main{ grid-template-columns:1fr; } }
-  .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:18px; }
-  h2 { font-size:16px; margin:0 0 12px; }
+  :root { --g:#1fa855; --gd:#127a3e; --gl:#e3f6ea; --bg:#f2f4f3; --card:#fff; --tx:#18201d; --mut:#66726d; --bd:#dfe5e2; --red:#d64545; --rl:#fbe6e6; --amb:#8a6500; --al:#fff3d6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--tx); }
+  .top { background:var(--gd); color:#fff; padding:14px 22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .top h1 { font-size:19px; margin:0; flex:1; }
+  .wrap { max-width:1180px; margin:18px auto; padding:0 14px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+  @media (max-width:760px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+  .stat { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:14px 16px; }
+  .stat .l { color:var(--mut); font-size:13px; }
+  .stat .v { font-size:28px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .grid { display:grid; grid-template-columns:320px 1fr; gap:14px; }
+  @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  h2 { font-size:15px; margin:0 0 12px; }
   .muted { color:var(--mut); font-size:13px; }
-  button { border:0; border-radius:7px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer; background:var(--g); color:#fff; }
+  button { border:0; border-radius:7px; padding:9px 15px; font-size:14px; font-weight:600; cursor:pointer; background:var(--g); color:#fff; }
   button:hover { background:var(--gd); }
-  button.sec { background:#e8ecea; color:var(--tx); }
+  button.sec { background:#e9edeb; color:var(--tx); } button.sec:hover { background:#dce2df; }
   button.red { background:var(--red); }
+  button.sm { padding:5px 9px; font-size:12px; }
   button:disabled { opacity:.5; cursor:not-allowed; }
-  textarea, input[type=text] { width:100%; border:1px solid var(--bd); border-radius:7px; padding:10px; font-size:14px; font-family:inherit; }
-  textarea { height:200px; resize:vertical; font-family: ui-monospace, Consolas, monospace; }
-  #qr img { width:100%; max-width:280px; display:block; margin:10px auto; }
-  .pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:13px; font-weight:600; }
-  .on { background:#dcf5e5; color:var(--gd); } .off { background:#fbe3e3; color:var(--red); } .wait { background:#fff3d6; color:#8a6500; }
-  .codes { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
-  .chip { background:#e6f5ec; color:var(--gd); border-radius:20px; padding:4px 10px; font-size:13px; cursor:pointer; }
-  .chip:hover { background:#fbe3e3; color:var(--red); }
+  textarea, input[type=text] { width:100%; border:1px solid var(--bd); border-radius:7px; padding:9px 10px; font-size:14px; font-family:inherit; background:#fff; }
+  textarea { height:170px; resize:vertical; font-family:ui-monospace,Consolas,monospace; }
+  .pill { display:inline-block; padding:4px 11px; border-radius:20px; font-size:13px; font-weight:600; }
+  .on { background:var(--gl); color:var(--gd); } .off { background:var(--rl); color:var(--red); } .wait { background:var(--al); color:var(--amb); }
+  .top .pill.on { background:#fff; }
+  #qr img { width:100%; max-width:260px; display:block; margin:10px auto; border:1px solid var(--bd); border-radius:8px; }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
-  .bar { height:10px; background:#e8ecea; border-radius:6px; overflow:hidden; margin:10px 0; }
+  .codes { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; }
+  .chip { background:var(--gl); color:var(--gd); border-radius:20px; padding:4px 10px; font-size:13px; cursor:pointer; }
+  .chip:hover { background:var(--rl); color:var(--red); }
+  .bar { height:10px; background:#e8ecea; border-radius:6px; overflow:hidden; margin:10px 0 6px; }
   .bar div { height:100%; background:var(--g); width:0; transition:width .3s; }
-  .results { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
-  @media (max-width:600px){ .results{ grid-template-columns:1fr; } }
-  .stat { font-size:26px; font-weight:700; }
+  .res { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:600px){ .res{ grid-template-columns:1fr; } }
+  .res textarea { height:150px; }
+  .big { font-size:24px; font-weight:700; }
   .err { color:var(--red); font-size:14px; margin-top:8px; }
-  .quick { font-size:12px; padding:4px 8px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--bd); }
+  th { color:var(--mut); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  td.n { font-variant-numeric:tabular-nums; }
+  .tw { overflow-x:auto; }
+  .steps { margin:8px 0 0; padding-left:18px; font-size:13px; color:var(--mut); }
 </style>
 </head>
 <body>
-<header>WhatsApp Number Filter</header>
-<main>
-  <section class="card">
-    <h2>1. Connect WhatsApp</h2>
-    <div>Status: <span id="st" class="pill off">Disconnected</span></div>
-    <div id="me" class="muted" style="margin-top:6px"></div>
-    <div id="qr"></div>
-    <div id="qrhelp" class="muted" style="display:none">Phone par WhatsApp kholein → Settings → Linked Devices → Link a device → ye QR scan karein.</div>
-    <div class="row">
-      <button id="btnConnect">Connect / Show QR</button>
-      <button id="btnLogout" class="sec">Logout</button>
-    </div>
-    <div id="waerr" class="err"></div>
-  </section>
+<div class="top">
+  <h1>WhatsApp Filter Dashboard</h1>
+  <span id="topMe" style="font-size:13px;opacity:.9"></span>
+  <span id="topSt" class="pill off">Disconnected</span>
+</div>
 
-  <section class="card">
-    <h2>2. Numbers & country filter</h2>
-    <label class="muted">Country codes (khali chhodein to sab numbers check honge)</label>
-    <div class="row" style="margin-top:4px">
-      <input type="text" id="codeIn" placeholder="+65, +92, +1 ..." style="flex:1">
-      <button id="btnAddCode" class="sec">Add</button>
-    </div>
-    <div class="row">
-      <span class="muted">Quick:</span>
-      <button class="sec quick" data-c="1">+1 USA/CA</button>
-      <button class="sec quick" data-c="44">+44 UK</button>
-      <button class="sec quick" data-c="65">+65 Singapore</button>
-      <button class="sec quick" data-c="91">+91 India</button>
-      <button class="sec quick" data-c="92">+92 Pakistan</button>
-      <button class="sec quick" data-c="971">+971 UAE</button>
-      <button class="sec quick" data-c="966">+966 Saudi</button>
-    </div>
-    <div class="codes" id="codes"></div>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="l">Total numbers checked</div><div class="v" id="sChecked">0</div></div>
+    <div class="stat"><div class="l">WhatsApp par hain</div><div class="v" id="sFound" style="color:var(--gd)">0</div></div>
+    <div class="stat"><div class="l">WhatsApp par nahi</div><div class="v" id="sNot" style="color:var(--red)">0</div></div>
+    <div class="stat"><div class="l">Checks kiye</div><div class="v" id="sRuns">0</div></div>
+  </div>
 
-    <label class="muted">Numbers (har line par ek number, country code ke saath — ya .txt/.csv file upload karein)</label>
-    <textarea id="nums" placeholder="+6591234567&#10;+923001234567&#10;0014155551234"></textarea>
-    <div class="row">
-      <input type="file" id="file" accept=".txt,.csv">
-      <span id="preview" class="muted"></span>
-    </div>
-    <div class="row">
-      <button id="btnCheck">Check on WhatsApp</button>
-      <button id="btnStop" class="red" style="display:none">Stop</button>
-    </div>
-    <div id="checkErr" class="err"></div>
-
-    <div id="prog" style="display:none">
-      <div class="bar"><div id="barIn"></div></div>
-      <div class="muted" id="progTxt"></div>
-    </div>
-
-    <div class="results" id="results" style="display:none">
+  <div class="grid">
+    <div>
       <div class="card">
-        <div class="muted">WhatsApp par hain</div>
-        <div class="stat" style="color:var(--gd)" id="cntOn">0</div>
-        <textarea id="outOn" readonly style="height:160px"></textarea>
+        <h2>1. WhatsApp connect</h2>
+        <div>Status: <span id="st" class="pill off">Disconnected</span></div>
+        <div id="me" class="muted" style="margin-top:6px"></div>
+        <div id="qr"></div>
+        <ol id="qrhelp" class="steps" style="display:none">
+          <li>Phone par WhatsApp kholein</li>
+          <li>Settings → Linked Devices → Link a device</li>
+          <li>Ye QR scan karein</li>
+        </ol>
         <div class="row">
-          <button class="sec" onclick="copyOut('outOn')">Copy</button>
-          <button class="sec" onclick="dl('outOn','whatsapp_numbers.txt')">Download TXT</button>
-          <button class="sec" onclick="dlCsv()">Download CSV (all)</button>
+          <button id="btnConnect">Connect / QR dikhao</button>
+          <button id="btnLogout" class="sec">Logout</button>
         </div>
-      </div>
-      <div class="card">
-        <div class="muted">WhatsApp par nahi hain</div>
-        <div class="stat" style="color:var(--red)" id="cntOff">0</div>
-        <textarea id="outOff" readonly style="height:160px"></textarea>
-        <div class="row">
-          <button class="sec" onclick="copyOut('outOff')">Copy</button>
-          <button class="sec" onclick="dl('outOff','not_on_whatsapp.txt')">Download TXT</button>
-        </div>
+        <div id="waerr" class="err"></div>
       </div>
     </div>
-  </section>
-</main>
+
+    <div>
+      <div class="card">
+        <h2>2. Naya check</h2>
+        <label class="muted">Country codes (khali chhodein to sab numbers check honge)</label>
+        <div class="row" style="margin-top:4px">
+          <input type="text" id="codeIn" placeholder="+65, +92, +1 ..." style="flex:1;min-width:140px">
+          <button id="btnAddCode" class="sec">Add</button>
+        </div>
+        <div class="row">
+          <span class="muted">Quick:</span>
+          <button class="sec sm quick" data-c="1">+1 USA/CA</button>
+          <button class="sec sm quick" data-c="44">+44 UK</button>
+          <button class="sec sm quick" data-c="65">+65 Singapore</button>
+          <button class="sec sm quick" data-c="91">+91 India</button>
+          <button class="sec sm quick" data-c="92">+92 Pakistan</button>
+          <button class="sec sm quick" data-c="971">+971 UAE</button>
+          <button class="sec sm quick" data-c="966">+966 Saudi</button>
+        </div>
+        <div class="codes" id="codes"></div>
+
+        <label class="muted">Numbers (har line par ek, country code ke saath, ya .txt/.csv file)</label>
+        <textarea id="nums" placeholder="+6591234567&#10;+923001234567&#10;+14155551234"></textarea>
+        <div class="row">
+          <input type="file" id="file" accept=".txt,.csv" style="max-width:220px">
+          <span id="preview" class="muted"></span>
+        </div>
+        <div class="row">
+          <button id="btnCheck">Check on WhatsApp</button>
+          <button id="btnStop" class="red" style="display:none">Stop</button>
+          <button id="btnClear" class="sec">Clear</button>
+        </div>
+        <div id="checkErr" class="err"></div>
+        <div id="prog" style="display:none">
+          <div class="bar"><div id="barIn"></div></div>
+          <div class="muted" id="progTxt"></div>
+        </div>
+      </div>
+
+      <div class="card" id="resCard" style="display:none">
+        <h2>Result</h2>
+        <div class="res">
+          <div>
+            <div class="muted">WhatsApp par hain</div>
+            <div class="big" style="color:var(--gd)" id="cntOn">0</div>
+            <textarea id="outOn" readonly></textarea>
+            <div class="row">
+              <button class="sec sm" onclick="copyOut('outOn', this)">Copy</button>
+              <button class="sec sm" onclick="dl('outOn','whatsapp_numbers.txt')">Download TXT</button>
+            </div>
+          </div>
+          <div>
+            <div class="muted">WhatsApp par nahi</div>
+            <div class="big" style="color:var(--red)" id="cntOff">0</div>
+            <textarea id="outOff" readonly></textarea>
+            <div class="row">
+              <button class="sec sm" onclick="copyOut('outOff', this)">Copy</button>
+              <button class="sec sm" onclick="dl('outOff','not_on_whatsapp.txt')">Download TXT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>History (purane checks)</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Date</th><th>Country</th><th>Checked</th><th>WhatsApp par</th><th>Nahi</th><th></th></tr></thead>
+        <tbody id="hist"><tr><td colspan="6" class="muted">Abhi koi check nahi hua.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 let codes = [];
 try { codes = JSON.parse(localStorage.getItem('codes') || '[]'); } catch {}
-let lastJob = null;
+let wasRunning = false;
 
 function renderCodes() {
-  $('codes').innerHTML = codes.map(c => `<span class="chip" title="Remove" data-c="${c}">+${c} ✕</span>`).join('');
+  $('codes').innerHTML = codes.map(c => `<span class="chip" title="Hatao" data-c="${c}">+${c} ✕</span>`).join('');
   document.querySelectorAll('#codes .chip').forEach(el => el.onclick = () => { codes = codes.filter(x => x !== el.dataset.c); saveCodes(); });
   updatePreview();
 }
@@ -132,11 +182,13 @@ function addCodes(str) {
 $('btnAddCode').onclick = () => { addCodes($('codeIn').value); $('codeIn').value = ''; };
 $('codeIn').onkeydown = (e) => { if (e.key === 'Enter') $('btnAddCode').click(); };
 document.querySelectorAll('.quick').forEach(b => b.onclick = () => addCodes(b.dataset.c));
+$('btnClear').onclick = () => { $('nums').value = ''; updatePreview(); };
 
 $('file').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   const t = await f.text();
   $('nums').value = ($('nums').value.trim() ? $('nums').value.trim() + '\n' : '') + t;
+  e.target.value = '';
   updatePreview();
 };
 
@@ -145,66 +197,83 @@ $('nums').oninput = () => { clearTimeout(pvTimer); pvTimer = setTimeout(updatePr
 async function updatePreview() {
   const text = $('nums').value;
   if (!text.trim()) { $('preview').textContent = ''; return; }
-  const r = await fetch('/api/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text, codes }) }).then(r => r.json());
-  $('preview').textContent = `${r.valid.length} check honge · ${r.otherCountry.length} doosre country ke (skip) · ${r.invalid.length} invalid`;
+  const r = await fetch('api/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text, codes }) }).then(r => r.json());
+  $('preview').textContent = `${fmt(r.valid.length)} check honge · ${fmt(r.otherCountry.length)} doosre country (skip) · ${fmt(r.invalid.length)} ghalat`;
 }
 
+const ST = { connected:['Connected','on'], qr:['QR scan karein','wait'], connecting:['Connecting...','wait'], disconnected:['Disconnected','off'] };
 async function pollStatus() {
   try {
-    const s = await fetch('/api/status').then(r => r.json());
-    const st = $('st');
-    const map = { connected:['Connected','on'], qr:['Scan QR','wait'], connecting:['Connecting...','wait'], disconnected:['Disconnected','off'] };
-    const [t, c] = map[s.status] || [s.status, 'off'];
-    st.textContent = t; st.className = 'pill ' + c;
+    const s = await fetch('api/status').then(r => r.json());
+    const [t, c] = ST[s.status] || [s.status, 'off'];
+    for (const id of ['st', 'topSt']) { $(id).textContent = t; $(id).className = 'pill ' + c; }
     $('me').textContent = s.me ? 'Number: +' + s.me : '';
+    $('topMe').textContent = s.me ? '+' + s.me : '';
     $('qr').innerHTML = s.status === 'qr' && s.qr ? `<img src="${s.qr}" alt="QR">` : '';
     $('qrhelp').style.display = s.status === 'qr' ? 'block' : 'none';
     $('waerr').textContent = s.error || '';
-  } catch { $('st').textContent = 'Server off'; $('st').className = 'pill off'; }
+  } catch { for (const id of ['st', 'topSt']) { $(id).textContent = 'Server band'; $(id).className = 'pill off'; } }
 }
-$('btnConnect').onclick = () => fetch('/api/connect', { method:'POST' }).then(pollStatus);
-$('btnLogout').onclick = () => fetch('/api/logout', { method:'POST' }).then(pollStatus);
+$('btnConnect').onclick = () => fetch('api/connect', { method:'POST' }).then(pollStatus);
+$('btnLogout').onclick = () => fetch('api/logout', { method:'POST' }).then(pollStatus);
 
 $('btnCheck').onclick = async () => {
   $('checkErr').textContent = '';
-  const r = await fetch('/api/check', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: $('nums').value, codes }) });
+  const r = await fetch('api/check', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: $('nums').value, codes }) });
   const d = await r.json();
   if (!r.ok) { $('checkErr').textContent = d.error; return; }
-  $('prog').style.display = 'block'; $('results').style.display = 'grid';
+  $('prog').style.display = 'block'; $('resCard').style.display = 'block';
   pollJob();
 };
-$('btnStop').onclick = () => fetch('/api/stop', { method:'POST' });
+$('btnStop').onclick = () => fetch('api/stop', { method:'POST' });
 
 async function pollJob() {
-  const j = await fetch('/api/job').then(r => r.json());
-  lastJob = j;
+  const j = await fetch('api/job').then(r => r.json());
   if (j.total) {
+    $('prog').style.display = 'block'; $('resCard').style.display = 'block';
     $('barIn').style.width = (100 * j.done / j.total) + '%';
-    $('progTxt').textContent = `${j.done} / ${j.total} checked` + (j.running ? '...' : ' — done') ;
-    $('cntOn').textContent = j.onWhatsApp.length; $('cntOff').textContent = j.notOnWhatsApp.length;
+    $('progTxt').textContent = `${fmt(j.done)} / ${fmt(j.total)} check ho gaye` + (j.running ? '...' : ' — mukammal');
+    $('cntOn').textContent = fmt(j.onWhatsApp.length); $('cntOff').textContent = fmt(j.notOnWhatsApp.length);
     $('outOn').value = j.onWhatsApp.map(n => '+' + n).join('\n');
     $('outOff').value = j.notOnWhatsApp.map(n => '+' + n).join('\n');
     if (j.error) $('checkErr').textContent = 'Error: ' + j.error;
   }
   $('btnCheck').disabled = !!j.running;
   $('btnStop').style.display = j.running ? 'inline-block' : 'none';
+  if (wasRunning && !j.running) loadHistory();
+  wasRunning = !!j.running;
   if (j.running) setTimeout(pollJob, 1000);
 }
 
-function copyOut(id) { navigator.clipboard.writeText($(id).value); }
-function download(text, name, type) {
+async function loadHistory() {
+  const h = await fetch('api/history').then(r => r.json());
+  $('sChecked').textContent = fmt(h.totals.checked);
+  $('sFound').textContent = fmt(h.totals.found);
+  $('sNot').textContent = fmt(h.totals.notFound);
+  $('sRuns').textContent = fmt(h.items.length);
+  if (!h.items.length) { $('hist').innerHTML = '<tr><td colspan="6" class="muted">Abhi koi check nahi hua.</td></tr>'; return; }
+  $('hist').innerHTML = h.items.map(x => `<tr>
+    <td>${new Date(x.date).toLocaleString()}</td>
+    <td>${x.codes.length ? x.codes.map(c => '+' + c).join(', ') : 'Sab'}</td>
+    <td class="n">${fmt(x.total)}</td>
+    <td class="n" style="color:var(--gd);font-weight:600">${fmt(x.found)}</td>
+    <td class="n" style="color:var(--red)">${fmt(x.notFound)}</td>
+    <td style="white-space:nowrap">
+      <a href="api/history/${x.id}/txt"><button class="sec sm">TXT</button></a>
+      <a href="api/history/${x.id}/csv"><button class="sec sm">CSV</button></a>
+      <button class="sec sm" onclick="delHist('${x.id}')">✕</button>
+    </td></tr>`).join('');
+}
+async function delHist(id) { await fetch('api/history/' + id, { method:'DELETE' }); loadHistory(); }
+
+function copyOut(id, btn) { navigator.clipboard.writeText($(id).value).then(() => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = t, 1200); }); }
+function dl(id, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.href = URL.createObjectURL(new Blob([$(id).value], { type:'text/plain' }));
   a.download = name; a.click();
 }
-function dl(id, name) { download($(id).value, name, 'text/plain'); }
-function dlCsv() {
-  if (!lastJob) return;
-  const rows = ['number,whatsapp', ...lastJob.onWhatsApp.map(n => `+${n},yes`), ...lastJob.notOnWhatsApp.map(n => `+${n},no`)];
-  download(rows.join('\n'), 'whatsapp_check.csv', 'text/csv');
-}
 
-renderCodes(); pollStatus(); setInterval(pollStatus, 2500); pollJob();
+renderCodes(); pollStatus(); setInterval(pollStatus, 2500); pollJob(); loadHistory();
 </script>
 </body>
 </html>

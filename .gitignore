@@ -3,3 +3,4 @@ auth_session/
 *.log
 cloudflared.exe
 password.txt
+data/

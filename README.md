@@ -4,7 +4,19 @@ Check which phone numbers are on WhatsApp. Filter by country code (+1, +92, +65,
 
 No password, no license, no expiry: it runs on your own computer.
 
-## Install (one time)
+## Run in the cloud (GitHub Codespaces, free, nothing to install)
+
+1. Open this link while signed in to GitHub:
+   **https://codespaces.new/AttiqBaig1/whatsapp-number-filter?quickstart=1**
+2. Click **Create codespace** (the first time takes 2-3 minutes).
+3. The dashboard opens in a new browser tab by itself. If it doesn't, open the **Ports** tab at the bottom and click the globe icon next to port 3000.
+4. Next time, open the same link (or https://github.com/codespaces) and click your existing codespace. Your WhatsApp login and history stay saved.
+
+Notes:
+- The free GitHub plan includes 60 hours a month on this machine. The codespace stops by itself after 30 minutes without activity, which saves hours.
+- The dashboard link is private: only your GitHub account can open it.
+
+## Run on your own computer (optional)
 
 1. Install **Node.js LTS** (version 20 or newer) from https://nodejs.org
 2. Download this repo: green **Code** button → **Download ZIP** → extract it
