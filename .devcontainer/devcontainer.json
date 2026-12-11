@@ -1,14 +1,25 @@
 {
   "name": "WhatsApp Filter",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
-  "hostRequirements": { "cpus": 2 },
+  "hostRequirements": {
+    "cpus": 2
+  },
   "postCreateCommand": "npm install",
-  "postAttachCommand": "npm start",
-  "forwardPorts": [3000],
+  "forwardPorts": [
+    3000
+  ],
   "portsAttributes": {
-    "3000": { "label": "WhatsApp Filter Dashboard", "onAutoForward": "openBrowser" }
+    "3000": {
+      "label": "WhatsApp Filter Dashboard",
+      "onAutoForward": "openBrowser"
+    }
   },
   "customizations": {
-    "codespaces": { "openFiles": ["README.md"] }
-  }
+    "codespaces": {
+      "openFiles": [
+        "README.md"
+      ]
+    }
+  },
+  "postStartCommand": "nohup npm start > /tmp/whatsapp-filter.log 2>&1 &"
 }
