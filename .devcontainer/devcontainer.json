@@ -4,7 +4,7 @@
   "hostRequirements": {
     "cpus": 2
   },
-  "postCreateCommand": "npm install",
+  "postCreateCommand": "npm ci",
   "forwardPorts": [
     3000
   ],
@@ -21,5 +21,5 @@
       ]
     }
   },
-  "postStartCommand": "nohup npm start > /tmp/whatsapp-filter.log 2>&1 &"
+  "postStartCommand": "setsid -f npm start > /tmp/whatsapp-filter.log 2>&1"
 }
