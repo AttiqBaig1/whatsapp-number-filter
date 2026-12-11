@@ -17,6 +17,16 @@ No password, no license, no expiry: it runs on your own computer.
 
 Then open **http://localhost:3000**
 
+## Open it from anywhere (Cloudflare link, free)
+
+- **Windows:** double-click `start-online.bat`.
+  1. The first time, it downloads Cloudflare's `cloudflared.exe` and asks you to set a password.
+  2. Then it prints a link like `https://something.trycloudflare.com`. Open it on any phone or computer.
+  3. In the login box, type anything as the username and your password.
+- Your computer must stay on with that window open. Closing it closes the link.
+- The link changes every time you start it. For a fixed link, you need your own domain added to Cloudflare.
+- To change the password, delete `password.txt`.
+
 ## How to use
 
 1. Click **Connect / Show QR**. On your phone, open WhatsApp → **Settings → Linked Devices → Link a device**, then scan the QR.

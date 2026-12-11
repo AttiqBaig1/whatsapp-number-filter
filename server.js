@@ -151,6 +151,18 @@ async function runJob(numbers) {
 
 // ---------------- Web server ----------------
 const app = express();
+
+// Optional password (set APP_PASSWORD). Required when the app is opened through a public link.
+const APP_PASSWORD = process.env.APP_PASSWORD || '';
+if (APP_PASSWORD) {
+  app.use((req, res, next) => {
+    const h = req.headers.authorization || '';
+    const pass = h.startsWith('Basic ') ? Buffer.from(h.slice(6), 'base64').toString().split(':').slice(1).join(':') : '';
+    if (pass === APP_PASSWORD) return next();
+    res.set('WWW-Authenticate', 'Basic realm="WhatsApp Filter"').status(401).send('Password required');
+  });
+}
+
 app.use(express.json({ limit: '20mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
