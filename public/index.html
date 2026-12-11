@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp Number Filter</title>
+<style>
+  :root { --g:#1fa855; --gd:#168043; --bg:#f3f5f4; --card:#fff; --tx:#1c2321; --mut:#67736e; --bd:#dde3e0; --red:#d64545; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--tx); }
+  header { background:var(--gd); color:#fff; padding:16px 24px; font-size:20px; font-weight:600; }
+  main { max-width:1100px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns: 320px 1fr; gap:18px; }
+  @media (max-width:820px){ main{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:18px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  .muted { color:var(--mut); font-size:13px; }
+  button { border:0; border-radius:7px; padding:10px 16px; font-size:14px; font-weight:600; cursor:pointer; background:var(--g); color:#fff; }
+  button:hover { background:var(--gd); }
+  button.sec { background:#e8ecea; color:var(--tx); }
+  button.red { background:var(--red); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  textarea, input[type=text] { width:100%; border:1px solid var(--bd); border-radius:7px; padding:10px; font-size:14px; font-family:inherit; }
+  textarea { height:200px; resize:vertical; font-family: ui-monospace, Consolas, monospace; }
+  #qr img { width:100%; max-width:280px; display:block; margin:10px auto; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:13px; font-weight:600; }
+  .on { background:#dcf5e5; color:var(--gd); } .off { background:#fbe3e3; color:var(--red); } .wait { background:#fff3d6; color:#8a6500; }
+  .codes { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .chip { background:#e6f5ec; color:var(--gd); border-radius:20px; padding:4px 10px; font-size:13px; cursor:pointer; }
+  .chip:hover { background:#fbe3e3; color:var(--red); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .bar { height:10px; background:#e8ecea; border-radius:6px; overflow:hidden; margin:10px 0; }
+  .bar div { height:100%; background:var(--g); width:0; transition:width .3s; }
+  .results { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  @media (max-width:600px){ .results{ grid-template-columns:1fr; } }
+  .stat { font-size:26px; font-weight:700; }
+  .err { color:var(--red); font-size:14px; margin-top:8px; }
+  .quick { font-size:12px; padding:4px 8px; }
+</style>
+</head>
+<body>
+<header>WhatsApp Number Filter</header>
+<main>
+  <section class="card">
+    <h2>1. Connect WhatsApp</h2>
+    <div>Status: <span id="st" class="pill off">Disconnected</span></div>
+    <div id="me" class="muted" style="margin-top:6px"></div>
+    <div id="qr"></div>
+    <div id="qrhelp" class="muted" style="display:none">Phone par WhatsApp kholein → Settings → Linked Devices → Link a device → ye QR scan karein.</div>
+    <div class="row">
+      <button id="btnConnect">Connect / Show QR</button>
+      <button id="btnLogout" class="sec">Logout</button>
+    </div>
+    <div id="waerr" class="err"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Numbers & country filter</h2>
+    <label class="muted">Country codes (khali chhodein to sab numbers check honge)</label>
+    <div class="row" style="margin-top:4px">
+      <input type="text" id="codeIn" placeholder="+65, +92, +1 ..." style="flex:1">
+      <button id="btnAddCode" class="sec">Add</button>
+    </div>
+    <div class="row">
+      <span class="muted">Quick:</span>
+      <button class="sec quick" data-c="1">+1 USA/CA</button>
+      <button class="sec quick" data-c="44">+44 UK</button>
+      <button class="sec quick" data-c="65">+65 Singapore</button>
+      <button class="sec quick" data-c="91">+91 India</button>
+      <button class="sec quick" data-c="92">+92 Pakistan</button>
+      <button class="sec quick" data-c="971">+971 UAE</button>
+      <button class="sec quick" data-c="966">+966 Saudi</button>
+    </div>
+    <div class="codes" id="codes"></div>
+
+    <label class="muted">Numbers (har line par ek number, country code ke saath — ya .txt/.csv file upload karein)</label>
+    <textarea id="nums" placeholder="+6591234567&#10;+923001234567&#10;0014155551234"></textarea>
+    <div class="row">
+      <input type="file" id="file" accept=".txt,.csv">
+      <span id="preview" class="muted"></span>
+    </div>
+    <div class="row">
+      <button id="btnCheck">Check on WhatsApp</button>
+      <button id="btnStop" class="red" style="display:none">Stop</button>
+    </div>
+    <div id="checkErr" class="err"></div>
+
+    <div id="prog" style="display:none">
+      <div class="bar"><div id="barIn"></div></div>
+      <div class="muted" id="progTxt"></div>
+    </div>
+
+    <div class="results" id="results" style="display:none">
+      <div class="card">
+        <div class="muted">WhatsApp par hain</div>
+        <div class="stat" style="color:var(--gd)" id="cntOn">0</div>
+        <textarea id="outOn" readonly style="height:160px"></textarea>
+        <div class="row">
+          <button class="sec" onclick="copyOut('outOn')">Copy</button>
+          <button class="sec" onclick="dl('outOn','whatsapp_numbers.txt')">Download TXT</button>
+          <button class="sec" onclick="dlCsv()">Download CSV (all)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="muted">WhatsApp par nahi hain</div>
+        <div class="stat" style="color:var(--red)" id="cntOff">0</div>
+        <textarea id="outOff" readonly style="height:160px"></textarea>
+        <div class="row">
+          <button class="sec" onclick="copyOut('outOff')">Copy</button>
+          <button class="sec" onclick="dl('outOff','not_on_whatsapp.txt')">Download TXT</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let codes = [];
+try { codes = JSON.parse(localStorage.getItem('codes') || '[]'); } catch {}
+let lastJob = null;
+
+function renderCodes() {
+  $('codes').innerHTML = codes.map(c => `<span class="chip" title="Remove" data-c="${c}">+${c} ✕</span>`).join('');
+  document.querySelectorAll('#codes .chip').forEach(el => el.onclick = () => { codes = codes.filter(x => x !== el.dataset.c); saveCodes(); });
+  updatePreview();
+}
+function saveCodes() { try { localStorage.setItem('codes', JSON.stringify(codes)); } catch {} renderCodes(); }
+function addCodes(str) {
+  String(str).split(/[\s,;]+/).map(s => s.replace(/\D/g, '')).filter(Boolean).forEach(c => { if (!codes.includes(c)) codes.push(c); });
+  saveCodes();
+}
+$('btnAddCode').onclick = () => { addCodes($('codeIn').value); $('codeIn').value = ''; };
+$('codeIn').onkeydown = (e) => { if (e.key === 'Enter') $('btnAddCode').click(); };
+document.querySelectorAll('.quick').forEach(b => b.onclick = () => addCodes(b.dataset.c));
+
+$('file').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const t = await f.text();
+  $('nums').value = ($('nums').value.trim() ? $('nums').value.trim() + '\n' : '') + t;
+  updatePreview();
+};
+
+let pvTimer;
+$('nums').oninput = () => { clearTimeout(pvTimer); pvTimer = setTimeout(updatePreview, 400); };
+async function updatePreview() {
+  const text = $('nums').value;
+  if (!text.trim()) { $('preview').textContent = ''; return; }
+  const r = await fetch('/api/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text, codes }) }).then(r => r.json());
+  $('preview').textContent = `${r.valid.length} check honge · ${r.otherCountry.length} doosre country ke (skip) · ${r.invalid.length} invalid`;
+}
+
+async function pollStatus() {
+  try {
+    const s = await fetch('/api/status').then(r => r.json());
+    const st = $('st');
+    const map = { connected:['Connected','on'], qr:['Scan QR','wait'], connecting:['Connecting...','wait'], disconnected:['Disconnected','off'] };
+    const [t, c] = map[s.status] || [s.status, 'off'];
+    st.textContent = t; st.className = 'pill ' + c;
+    $('me').textContent = s.me ? 'Number: +' + s.me : '';
+    $('qr').innerHTML = s.status === 'qr' && s.qr ? `<img src="${s.qr}" alt="QR">` : '';
+    $('qrhelp').style.display = s.status === 'qr' ? 'block' : 'none';
+    $('waerr').textContent = s.error || '';
+  } catch { $('st').textContent = 'Server off'; $('st').className = 'pill off'; }
+}
+$('btnConnect').onclick = () => fetch('/api/connect', { method:'POST' }).then(pollStatus);
+$('btnLogout').onclick = () => fetch('/api/logout', { method:'POST' }).then(pollStatus);
+
+$('btnCheck').onclick = async () => {
+  $('checkErr').textContent = '';
+  const r = await fetch('/api/check', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: $('nums').value, codes }) });
+  const d = await r.json();
+  if (!r.ok) { $('checkErr').textContent = d.error; return; }
+  $('prog').style.display = 'block'; $('results').style.display = 'grid';
+  pollJob();
+};
+$('btnStop').onclick = () => fetch('/api/stop', { method:'POST' });
+
+async function pollJob() {
+  const j = await fetch('/api/job').then(r => r.json());
+  lastJob = j;
+  if (j.total) {
+    $('barIn').style.width = (100 * j.done / j.total) + '%';
+    $('progTxt').textContent = `${j.done} / ${j.total} checked` + (j.running ? '...' : ' — done') ;
+    $('cntOn').textContent = j.onWhatsApp.length; $('cntOff').textContent = j.notOnWhatsApp.length;
+    $('outOn').value = j.onWhatsApp.map(n => '+' + n).join('\n');
+    $('outOff').value = j.notOnWhatsApp.map(n => '+' + n).join('\n');
+    if (j.error) $('checkErr').textContent = 'Error: ' + j.error;
+  }
+  $('btnCheck').disabled = !!j.running;
+  $('btnStop').style.display = j.running ? 'inline-block' : 'none';
+  if (j.running) setTimeout(pollJob, 1000);
+}
+
+function copyOut(id) { navigator.clipboard.writeText($(id).value); }
+function download(text, name, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+}
+function dl(id, name) { download($(id).value, name, 'text/plain'); }
+function dlCsv() {
+  if (!lastJob) return;
+  const rows = ['number,whatsapp', ...lastJob.onWhatsApp.map(n => `+${n},yes`), ...lastJob.notOnWhatsApp.map(n => `+${n},no`)];
+  download(rows.join('\n'), 'whatsapp_check.csv', 'text/csv');
+}
+
+renderCodes(); pollStatus(); setInterval(pollStatus, 2500); pollJob();
+</script>
+</body>
+</html>
